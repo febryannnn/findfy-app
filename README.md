@@ -46,12 +46,12 @@ dan lacak statusnya sampai barang kembali ke pemiliknya.
 
 | Kemampuan | Mahasiswa | Admin |
 |---|:---:|:---:|
-| Melihat dan mencari barang | ✅ | ✅ |
-| Membuat laporan | ✅ | ✅ |
+| Melihat dan mencari barang | Ya | Ya |
+| Membuat laporan | Ya | Ya |
 | Mengubah atau menghapus laporan | Milik sendiri | Semua |
-| Mengajukan klaim | ✅ | ✅ |
-| Memverifikasi klaim | ❌ | ✅ |
-| Mengelola kategori dan pengguna | ❌ | ✅ |
+| Mengajukan klaim | Ya | Ya |
+| Memverifikasi klaim | Tidak | Ya |
+| Mengelola kategori dan pengguna | Tidak | Ya |
 | Mengunduh rekap PDF | Data sendiri | Semua data |
 
 ## Tampilan
