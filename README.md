@@ -2,10 +2,10 @@
 
 # Findfy
 
-**Lost & found kampus, sampai barang kembali.**
+**Campus lost & found, until every item gets home.**
 
-Laporkan barang hilang atau temuan, ajukan klaim dengan bukti kepemilikan,<br>
-dan lacak statusnya sampai barang kembali ke pemiliknya.
+Report lost or found items, claim them with proof of ownership,<br>
+and track the status until they are back with their owner.
 
 ![Laravel](https://img.shields.io/badge/Laravel-13-FF2D20?logo=laravel&logoColor=white)
 ![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
@@ -13,72 +13,79 @@ dan lacak statusnya sampai barang kembali ke pemiliknya.
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
 ![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
 
-<img src="frontend/screenshots/landing.jpg" alt="Halaman depan Findfy" width="800">
+<img src="frontend/screenshots/landing.jpg" alt="Findfy landing page" width="800">
 
 </div>
 
 ---
 
-## Daftar isi
+## Table of contents
 
-- [Fitur](#fitur)
-- [Tampilan](#tampilan)
-- [Teknologi dan arsitektur](#teknologi-dan-arsitektur)
-- [Menjalankan di lokal](#menjalankan-di-lokal)
-- [Akun demo](#akun-demo)
-- [Alur klaim](#alur-klaim)
+- [Features](#features)
+- [Screenshots](#screenshots)
+- [Tech stack and architecture](#tech-stack-and-architecture)
+- [Running locally](#running-locally)
+- [Demo accounts](#demo-accounts)
+- [Claim flow](#claim-flow)
 - [REST API](#rest-api)
-- [Pengujian](#pengujian)
-- [Struktur proyek](#struktur-proyek)
-- [Tim](#tim)
+- [Testing](#testing)
+- [Project structure](#project-structure)
+- [Team](#team)
 
-## Fitur
+## Features
 
-- **Laporan barang hilang dan temuan** lengkap dengan foto, lokasi, tanggal, dan ciri rahasia.
-- **Pencarian dan filter** berdasarkan kata kunci, jenis, kategori, status, atau laporan milik sendiri.
-- **Klaim dengan bukti kepemilikan** yang diverifikasi admin sebelum barang diserahkan.
-- **Dashboard statistik**: ringkasan barang, grafik enam bulan terakhir, dan sebaran per kategori.
-- **Rekap PDF** dengan filter jenis, status, kategori, dan rentang tanggal.
-- **Panel admin** untuk verifikasi klaim, pengelolaan kategori, dan peran pengguna.
-- **Responsif** di desktop maupun ponsel.
+- **Lost and found reports** with photo, location, date, and a secret detail.
+- **Search and filters** by keyword, type, category, status, or your own reports.
+- **Claims with proof of ownership**, verified by an admin before the item is handed over.
+- **Statistics dashboard**: item summary, a six-month chart, and a breakdown by category.
+- **PDF reports** filtered by type, status, category, and date range.
+- **Admin panel** to verify claims and manage categories and user roles.
+- **Light and dark mode**, following your system setting until you pick one.
+- **Responsive** on desktop and mobile.
 
-### Hak akses
+### Roles and permissions
 
-| Kemampuan | Mahasiswa | Admin |
+| Capability | Student | Admin |
 |---|:---:|:---:|
-| Melihat dan mencari barang | Ya | Ya |
-| Membuat laporan | Ya | Ya |
-| Mengubah atau menghapus laporan | Milik sendiri | Semua |
-| Mengajukan klaim | Ya | Ya |
-| Memverifikasi klaim | Tidak | Ya |
-| Mengelola kategori dan pengguna | Tidak | Ya |
-| Mengunduh rekap PDF | Data sendiri | Semua data |
+| View and search items | Yes | Yes |
+| Create reports | Yes | Yes |
+| Edit or delete reports | Own only | All |
+| Submit claims | Yes | Yes |
+| Verify claims | No | Yes |
+| Manage categories and users | No | Yes |
+| Download PDF reports | Own data | All data |
 
-## Tampilan
+## Screenshots
 
-| Dashboard | Daftar barang |
+| Dashboard | Item list |
 |:---:|:---:|
-| <img src="frontend/screenshots/dashboard.jpg" alt="Dashboard admin"> | <img src="frontend/screenshots/daftar-barang.jpg" alt="Daftar barang dengan pencarian dan filter"> |
-| **Detail barang** | **Verifikasi klaim** |
-| <img src="frontend/screenshots/detail-barang.jpg" alt="Detail barang"> | <img src="frontend/screenshots/verifikasi-klaim.jpg" alt="Verifikasi klaim oleh admin"> |
-| **Buat laporan** | **Unduh laporan** |
-| <img src="frontend/screenshots/form-laporan.jpg" alt="Formulir laporan barang"> | <img src="frontend/screenshots/laporan-pdf.jpg" alt="Halaman unduh laporan PDF"> |
+| <img src="frontend/screenshots/dashboard.jpg" alt="Admin dashboard"> | <img src="frontend/screenshots/daftar-barang.jpg" alt="Item list with search and filters"> |
+| **Item detail** | **Claim verification** |
+| <img src="frontend/screenshots/detail-barang.jpg" alt="Item detail"> | <img src="frontend/screenshots/verifikasi-klaim.jpg" alt="Claim verification by an admin"> |
+| **New report** | **PDF download** |
+| <img src="frontend/screenshots/form-laporan.jpg" alt="Item report form"> | <img src="frontend/screenshots/laporan-pdf.jpg" alt="PDF report download page"> |
 
 <details>
-<summary>Contoh hasil rekap PDF</summary>
+<summary>Dark mode</summary>
 <br>
-<img src="frontend/screenshots/rekap-pdf.jpg" alt="Contoh rekap PDF">
+<img src="frontend/screenshots/dashboard-dark.jpg" alt="Dashboard in dark mode">
 </details>
 
-## Teknologi dan arsitektur
+<details>
+<summary>Sample PDF report</summary>
+<br>
+<img src="frontend/screenshots/rekap-pdf.jpg" alt="Sample PDF report">
+</details>
 
-| Bagian | Teknologi |
+## Tech stack and architecture
+
+| Layer | Technology |
 |---|---|
 | Backend | Laravel 13, Laravel Sanctum, Dompdf |
 | Frontend | Next.js 16 (App Router), React 19, TypeScript |
-| Tampilan | Tailwind CSS 4, shadcn/ui, Plus Jakarta Sans |
+| Styling | Tailwind CSS 4, shadcn/ui, Plus Jakarta Sans |
 | Database | MySQL 8 |
-| Pengujian | PHPUnit |
+| Testing | PHPUnit |
 
 ```mermaid
 flowchart LR
@@ -87,25 +94,25 @@ flowchart LR
     L --> D[(MySQL)]
 ```
 
-Browser tidak memanggil Laravel secara langsung. Request ke `/api/*` diteruskan oleh Next.js, dan token login disimpan di cookie `httpOnly` sehingga tidak bisa dibaca JavaScript di browser.
+The browser never calls Laravel directly. Requests to `/api/*` are forwarded by Next.js, and the login token is stored in an `httpOnly` cookie, so client-side JavaScript cannot read it.
 
-## Menjalankan di lokal
+## Running locally
 
-### Prasyarat
+### Prerequisites
 
-- PHP 8.3 atau lebih baru, dengan ekstensi `pdo_mysql` dan `gd` (`pdo_sqlite` untuk test)
+- PHP 8.3 or newer, with the `pdo_mysql` and `gd` extensions (`pdo_sqlite` for tests)
 - Composer
-- Node.js 20.9 atau lebih baru
+- Node.js 20.9 or newer
 - MySQL 8
 
-### 1. Clone dan siapkan database
+### 1. Clone and create the database
 
 ```bash
-git clone <url-repository> findfy
+git clone <repository-url> findfy
 cd findfy
 ```
 
-Buat database kosong di MySQL:
+Create an empty database in MySQL:
 
 ```sql
 CREATE DATABASE findfy CHARACTER SET utf8mb4;
@@ -120,7 +127,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Sesuaikan koneksi database di `backend/.env` dengan MySQL Anda:
+Update the database connection in `backend/.env` to match your MySQL setup:
 
 ```env
 DB_HOST=127.0.0.1
@@ -130,7 +137,7 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-Lalu buat tabel beserta data contoh, dan jalankan server:
+Then create the tables with sample data and start the server:
 
 ```bash
 php artisan storage:link
@@ -140,7 +147,7 @@ php artisan serve --port=8010
 
 ### 3. Frontend
 
-Buka terminal baru dari folder proyek:
+Open a new terminal in the project folder:
 
 ```bash
 cd frontend
@@ -149,102 +156,102 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Buka <http://localhost:3000>.
+Open <http://localhost:3000>.
 
-## Akun demo
+## Demo accounts
 
-Dibuat otomatis oleh seeder. Password semua akun: `password123`.
+Created by the seeder. All accounts use the password `password123`.
 
-| Email | Peran |
+| Email | Role |
 |---|---|
 | `admin@findfy.test` | Admin |
-| `sari@findfy.test` | Mahasiswa (punya satu klaim yang menunggu) |
-| `budi@findfy.test` | Mahasiswa |
+| `sari@findfy.test` | Student (has one pending claim) |
+| `budi@findfy.test` | Student |
 
 > [!WARNING]
-> Akun ini hanya untuk demo lokal. Jangan jalankan seeder di server publik.
+> These accounts are for local demos only. Do not run the seeder on a public server.
 
-## Alur klaim
+## Claim flow
 
 ```mermaid
 stateDiagram-v2
-    [*] --> pending: Mahasiswa mengajukan klaim
-    pending --> approved: Admin menyetujui
-    pending --> rejected: Admin menolak
-    approved --> completed: Barang diserahterimakan
+    [*] --> pending: Student submits a claim
+    pending --> approved: Admin approves
+    pending --> rejected: Admin rejects
+    approved --> completed: Item is handed over
     rejected --> [*]
     completed --> [*]
 ```
 
-- Hanya barang **temuan** berstatus `open` yang bisa diklaim, dan bukan oleh pelapornya sendiri.
-- Satu pengguna hanya punya satu klaim per barang.
-- Saat satu klaim disetujui, klaim lain yang masih menunggu otomatis ditolak.
-- Status barang mengikuti klaim: `open` → `claimed` → `returned`.
+- Only **found** items with status `open` can be claimed, and not by the person who reported them.
+- Each user can have only one claim per item.
+- When a claim is approved, all other pending claims for that item are rejected automatically.
+- The item status follows the claim: `open` → `claimed` → `returned`.
 
 ## REST API
 
-Semua endpoint berawalan `/api`. Selain registrasi, login, dan statistik publik, wajib menyertakan bearer token.
+All endpoints are prefixed with `/api`. Everything except registration, login, and public statistics requires a bearer token.
 
-| Metode | Endpoint | Keterangan |
+| Method | Endpoint | Description |
 |---|---|---|
-| `POST` | `/register` · `/login` · `/logout` | Autentikasi |
-| `GET` | `/me` | Pengguna aktif |
-| `GET` | `/public/stats` | Statistik halaman depan |
-| `GET` | `/dashboard` | Statistik dashboard |
-| `GET` `POST` | `/items` | Daftar (dengan filter) dan buat laporan |
-| `GET` `PUT` `DELETE` | `/items/{id}` | Detail, ubah, hapus |
-| `POST` | `/items/{id}/resolve` | Tandai barang hilang sudah kembali |
-| `GET` | `/claims` | Daftar klaim |
-| `POST` | `/items/{id}/claims` | Ajukan klaim |
-| `DELETE` | `/claims/{id}` | Batalkan klaim yang masih menunggu |
-| `PATCH` | `/claims/{id}` | Verifikasi klaim (admin) |
-| `GET` | `/categories` | Daftar kategori |
-| `POST` `PUT` `DELETE` | `/categories` · `/categories/{id}` | Kelola kategori (admin) |
-| `GET` `PATCH` | `/users` · `/users/{id}` | Kelola pengguna (admin) |
-| `GET` | `/reports/items.pdf` | Unduh rekap PDF |
+| `POST` | `/register` · `/login` · `/logout` | Authentication |
+| `GET` | `/me` | Current user |
+| `GET` | `/public/stats` | Landing page statistics |
+| `GET` | `/dashboard` | Dashboard statistics |
+| `GET` `POST` | `/items` | List (with filters) and create reports |
+| `GET` `PUT` `DELETE` | `/items/{id}` | View, update, delete |
+| `POST` | `/items/{id}/resolve` | Mark a lost item as returned |
+| `GET` | `/claims` | List claims |
+| `POST` | `/items/{id}/claims` | Submit a claim |
+| `DELETE` | `/claims/{id}` | Cancel a pending claim |
+| `PATCH` | `/claims/{id}` | Verify a claim (admin) |
+| `GET` | `/categories` | List categories |
+| `POST` `PUT` `DELETE` | `/categories` · `/categories/{id}` | Manage categories (admin) |
+| `GET` `PATCH` | `/users` · `/users/{id}` | Manage users (admin) |
+| `GET` | `/reports/items.pdf` | Download PDF report |
 
-## Pengujian
+## Testing
 
-Test backend mencakup autentikasi, hak akses, validasi, pencarian, alur klaim, dan laporan PDF.
+The backend tests cover authentication, permissions, validation, search, the claim flow, and PDF reports.
 
 ```bash
 cd backend
 php artisan test
 ```
 
-Pemeriksaan build frontend:
+To check the frontend build:
 
 ```bash
 cd frontend
 npm run build
 ```
 
-## Struktur proyek
+## Project structure
 
 ```
 findfy/
-├── backend/                  REST API Laravel
+├── backend/                  Laravel REST API
 │   ├── app/
-│   │   ├── Http/Controllers/Api/   logika endpoint
-│   │   ├── Http/Resources/         format respons JSON
-│   │   ├── Models/                 model Eloquent
-│   │   └── Policies/               aturan hak akses
-│   ├── database/             migrasi dan seeder
-│   ├── resources/views/      template PDF
-│   └── tests/                test PHPUnit
-└── frontend/                 Aplikasi Next.js
-    ├── screenshots/          gambar untuk README
+│   │   ├── Http/Controllers/Api/   endpoint logic
+│   │   ├── Http/Resources/         JSON response format
+│   │   ├── Models/                 Eloquent models
+│   │   └── Policies/               authorization rules
+│   ├── database/             migrations and seeders
+│   ├── resources/views/      PDF template
+│   └── tests/                PHPUnit tests
+└── frontend/                 Next.js app
+    ├── screenshots/          images for this README
     └── src/
-        ├── app/              halaman dan penerus request API
-        └── components/       komponen UI
+        ├── app/              pages and API proxy
+        └── components/       UI components
 ```
 
-## Tim
+## Team
 
-Final Project **Pemrograman Berbasis Kerangka Kerja C**<br>
-Departemen Teknik Informatika, Institut Teknologi Sepuluh Nopember, 2026
+Final Project, **Framework-Based Programming C**<br>
+Department of Informatics, Institut Teknologi Sepuluh Nopember, 2026
 
-| NRP | Nama |
+| Student ID | Name |
 |---|---|
 | 5025241105 | Jason Kumarkono |
 | 5025241137 | Afarrel Febryan Ghiffari Putra Andy |

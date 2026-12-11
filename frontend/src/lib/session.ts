@@ -15,4 +15,4 @@ export function cookieOptions(request: NextRequest) {
 }
 
 export const apiDown = () =>
-  Response.json({ message: "Server API tidak bisa dihubungi. Pastikan Laravel sudah berjalan." }, { status: 502 });
+  Response.json({ message: "Cannot reach the API server. Make sure Laravel is running." }, { status: 502 });

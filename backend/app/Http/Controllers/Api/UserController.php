@@ -30,7 +30,7 @@ class UserController extends Controller
     {
         $data = $request->validate(['role' => ['required', Rule::in(['user', 'admin'])]]);
 
-        abort_if($user->is($request->user()), 422, 'Anda tidak bisa mengubah role sendiri.');
+        abort_if($user->is($request->user()), 422, 'You cannot change your own role.');
 
         $user->forceFill(['role' => $data['role']])->save();
 

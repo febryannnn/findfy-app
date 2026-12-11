@@ -40,7 +40,7 @@ class ItemController extends Controller
         $data = $request->safe()->except(['image', 'remove_image']);
 
         if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('items', 'public');
+            $data['image_path'] = $request->file('image')->store('items', config('filesystems.uploads'));
         }
 
         $item = $request->user()->items()->create($data);
@@ -61,7 +61,7 @@ class ItemController extends Controller
         $oldImage = $item->image_path;
 
         if ($request->hasFile('image')) {
-            $data['image_path'] = $request->file('image')->store('items', 'public');
+            $data['image_path'] = $request->file('image')->store('items', config('filesystems.uploads'));
         } elseif ($request->boolean('remove_image')) {
             $data['image_path'] = null;
         }
@@ -69,7 +69,7 @@ class ItemController extends Controller
         $item->update($data);
 
         if ($oldImage && $oldImage !== $item->image_path) {
-            Storage::disk('public')->delete($oldImage);
+            Storage::disk(config('filesystems.uploads'))->delete($oldImage);
         }
 
         return new ItemResource($item->load(['category', 'user', 'claims']));
@@ -82,7 +82,7 @@ class ItemController extends Controller
         $item->delete();
 
         if ($item->image_path) {
-            Storage::disk('public')->delete($item->image_path);
+            Storage::disk(config('filesystems.uploads'))->delete($item->image_path);
         }
 
         return response()->noContent();
@@ -92,7 +92,7 @@ class ItemController extends Controller
     public function resolve(Item $item)
     {
         Gate::authorize('update', $item);
-        abort_unless($item->type === 'lost' && $item->status === 'open', 422, 'Hanya laporan kehilangan yang masih terbuka yang bisa ditandai kembali.');
+        abort_unless($item->type === 'lost' && $item->status === 'open', 422, 'Only open lost reports can be marked as returned.');
 
         $item->forceFill(['status' => 'returned'])->save();
 

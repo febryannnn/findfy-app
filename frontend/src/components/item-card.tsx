@@ -11,7 +11,7 @@ export function ItemImage({ item, className = "" }: { item: Item; className?: st
     <div className={`relative overflow-hidden bg-muted text-muted-foreground ${className}`}>
       {item.image_url ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={item.image_url} alt={`Foto ${item.title}`} className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
+        <img src={item.image_url} alt={`Photo of ${item.title}`} className="size-full object-cover transition-transform duration-300 group-hover:scale-[1.03]" />
       ) : (
         <div className="flex size-full items-center justify-center">
           <CategoryIcon name={item.category.icon} className="size-1/3 max-h-16 max-w-16 stroke-[1.25]" />
@@ -38,7 +38,7 @@ export function ItemCard({ item }: { item: Item }) {
         </div>
       </div>
       <span className={buttonVariants({ className: "max-sm:hidden" })}>
-        Lihat barang <ChevronRight className="transition-transform group-hover:translate-x-0.5" aria-hidden />
+        View item <ChevronRight className="transition-transform group-hover:translate-x-0.5" aria-hidden />
       </span>
     </Link>
   );

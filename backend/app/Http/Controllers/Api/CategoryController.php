@@ -32,7 +32,7 @@ class CategoryController extends Controller
 
     public function destroy(Category $category)
     {
-        abort_if($category->items()->exists(), 422, 'Kategori masih dipakai oleh laporan barang.');
+        abort_if($category->items()->exists(), 422, 'This category is still used by item reports.');
 
         $category->delete();
 
@@ -46,7 +46,7 @@ class CategoryController extends Controller
             'icon' => ['required', Rule::in(Category::ICONS)],
         ]);
 
-        $slug = Str::slug($data['name']) ?: 'kategori';
+        $slug = Str::slug($data['name']) ?: 'category';
         $taken = Category::where('slug', $slug)->when($category, fn ($q) => $q->whereKeyNot($category->id))->exists();
 
         return [...$data, 'slug' => $taken ? $slug.'-'.Str::lower(Str::random(4)) : $slug];

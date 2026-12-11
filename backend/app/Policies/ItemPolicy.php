@@ -20,11 +20,11 @@ class ItemPolicy
         }
 
         if ($item->user_id !== $user->id) {
-            return Response::deny('Anda hanya bisa menghapus laporan milik sendiri.');
+            return Response::deny('You can only delete your own reports.');
         }
 
         return $item->claims()->whereIn('status', ['approved', 'completed'])->exists()
-            ? Response::deny('Laporan dengan klaim yang sudah disetujui tidak bisa dihapus.')
+            ? Response::deny('Reports with an approved claim cannot be deleted.')
             : Response::allow();
     }
 }

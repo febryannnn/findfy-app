@@ -17,11 +17,11 @@ import { formatDate } from "@/lib/labels";
 import type { Item } from "@/lib/types";
 
 function Progress({ item }: { item: Item }) {
-  const steps = item.type === "found" ? ["Dilaporkan", "Klaim disetujui", "Sudah kembali"] : ["Dilaporkan", "Sudah kembali"];
+  const steps = item.type === "found" ? ["Reported", "Claim approved", "Returned"] : ["Reported", "Returned"];
   const done = item.status === "returned" ? steps.length : item.status === "claimed" ? 2 : 1;
 
   return (
-    <ol aria-label="Progres barang" className="flex gap-2">
+    <ol aria-label="Item progress" className="flex gap-2">
       {steps.map((step, index) => (
         <li key={step} aria-current={index === done - 1 ? "step" : undefined} className="flex-1">
           <span className={`block h-1.5 rounded-full ${index < done ? "bg-brand" : "bg-muted"}`} />
@@ -46,7 +46,7 @@ function ClaimForm({ itemId, onDone }: { itemId: number; onDone: () => void }) {
     setError("");
     try {
       await api(`/items/${itemId}/claims`, { method: "POST", json: { proof } });
-      toast.success("Klaim terkirim. Tunggu verifikasi admin.");
+      toast.success("Claim sent. Wait for an admin to review it.");
       onDone();
     } catch (e) {
       setError((e as ApiError).fields.proof ?? (e as ApiError).message);
@@ -57,11 +57,11 @@ function ClaimForm({ itemId, onDone }: { itemId: number; onDone: () => void }) {
 
   return (
     <form onSubmit={submit} className="space-y-3">
-      <h2 className="text-2xl">Ini barang Anda?</h2>
-      <Field id="proof" label="Bukti kepemilikan (minimal 20 karakter)" hint="Sebutkan ciri yang tidak tertulis di laporan, misalnya isi atau goresan tertentu." error={error}>
+      <h2 className="text-2xl">Is this yours?</h2>
+      <Field id="proof" label="Proof of ownership (at least 20 characters)" hint="Mention something the report does not say, such as the contents or a particular scratch." error={error}>
         <Textarea id="proof" value={proof} onChange={(e) => setProof(e.target.value)} required minLength={20} maxLength={1000} rows={4} />
       </Field>
-      <Button type="submit" disabled={busy}>Ajukan klaim</Button>
+      <Button type="submit" disabled={busy}>Submit claim</Button>
     </form>
   );
 }
@@ -71,7 +71,7 @@ export default function ItemDetailPage() {
   const router = useRouter();
   const { data, error, reload } = useApi<{ data: Item }>(`/items/${id}`);
 
-  if (error) return <ErrorState message={error.status === 404 ? "Laporan tidak ditemukan." : error.message} />;
+  if (error) return <ErrorState message={error.status === 404 ? "Report not found." : error.message} />;
   if (!data) return <Skeleton className="h-96 w-full" />;
   const item = data.data;
   const claim = item.my_claim;
@@ -87,20 +87,20 @@ export default function ItemDetailPage() {
   }
 
   const facts = [
-    { icon: Tag, label: "Kategori", value: item.category.name },
-    { icon: MapPin, label: item.type === "lost" ? "Lokasi terakhir" : "Lokasi ditemukan", value: item.location },
-    { icon: CalendarDays, label: item.type === "lost" ? "Tanggal hilang" : "Tanggal ditemukan", value: formatDate(item.occurred_on) },
+    { icon: Tag, label: "Category", value: item.category.name },
+    { icon: MapPin, label: item.type === "lost" ? "Last seen at" : "Found at", value: item.location },
+    { icon: CalendarDays, label: item.type === "lost" ? "Date lost" : "Date found", value: formatDate(item.occurred_on) },
   ];
 
   return (
     <>
       <Link href="/barang" className={buttonVariants({ variant: "ghost", className: "mb-5 -ml-4" })}>
-        <ArrowLeft aria-hidden /> Daftar barang
+        <ArrowLeft aria-hidden /> All items
       </Link>
       <header className="mb-8">
         <div className="flex flex-wrap items-center gap-2">
           <TypeBadge type={item.type} /><StatusBadge status={item.status} />
-          <span className="text-sm text-muted-foreground">{item.category.name} · dilaporkan {item.reporter.name}</span>
+          <span className="text-sm text-muted-foreground">{item.category.name} · reported by {item.reporter.name}</span>
         </div>
         <h1 className="mt-3 text-3xl leading-tight sm:text-5xl sm:leading-[1.2]">{item.title}</h1>
         <p className="mt-3 text-lg">{formatDate(item.occurred_on)} · {item.location}</p>
@@ -108,13 +108,13 @@ export default function ItemDetailPage() {
       <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_28rem]">
         <div className="space-y-5">
           <section className="panel p-6 sm:p-7">
-            <h2 className="text-2xl">Tentang barang</h2>
+            <h2 className="text-2xl">About this item</h2>
             <p className="mt-4 max-w-[62ch] leading-relaxed whitespace-pre-line">{item.description}</p>
           </section>
           <ItemImage item={item} className={`rounded-3xl border bg-card ${item.image_url ? "aspect-[4/3]" : "aspect-[16/7]"}`} />
         </div>
         <div className="panel space-y-5 p-6 sm:p-7 lg:sticky lg:top-24">
-          <h2 className="text-2xl">Status barang</h2>
+          <h2 className="text-2xl">Item status</h2>
 
           <Progress item={item} />
 
@@ -126,21 +126,21 @@ export default function ItemDetailPage() {
               </div>
             ))}
             <div className="grid grid-cols-[9.5rem_1fr] items-center gap-3">
-              <dt className="flex items-center gap-2 text-muted-foreground"><User className="size-4 shrink-0" aria-hidden /> Pelapor</dt>
+              <dt className="flex items-center gap-2 text-muted-foreground"><User className="size-4 shrink-0" aria-hidden /> Reporter</dt>
               <dd className="font-medium">{item.reporter.name}</dd>
             </div>
           </dl>
 
           {item.secret_detail && (
             <div className="rounded-2xl border border-dashed border-input p-4 text-sm">
-              <p className="font-semibold">Ciri rahasia</p>
+              <p className="font-semibold">Secret detail</p>
               <p className="mt-1">{item.secret_detail}</p>
             </div>
           )}
 
           {!item.is_mine && (item.reporter.email || item.reporter.phone) && (
             <div className="rounded-2xl bg-accent p-4 text-sm text-accent-foreground">
-              <p className="font-semibold">Kontak pelapor</p>
+              <p className="font-semibold">Reporter contact</p>
               {item.reporter.phone && <p className="mt-2 flex items-center gap-2"><Phone className="size-4" aria-label="WhatsApp" /> {item.reporter.phone}</p>}
               {item.reporter.email && <p className="mt-1 flex items-center gap-2"><Mail className="size-4" aria-label="Email" /> {item.reporter.email}</p>}
             </div>
@@ -149,13 +149,13 @@ export default function ItemDetailPage() {
           {claim && (
             <div className="rounded-2xl bg-background p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-semibold">Klaim Anda</p>
+                <p className="font-semibold">Your claim</p>
                 <ClaimBadge status={claim.status} />
               </div>
-              {claim.admin_note && <p className="mt-2 text-sm">Catatan admin: {claim.admin_note}</p>}
+              {claim.admin_note && <p className="mt-2 text-sm">Admin note: {claim.admin_note}</p>}
               {claim.status === "pending" && (
-                <Button variant="outline" className="mt-3" onClick={() => act(api(`/claims/${claim.id}`, { method: "DELETE" }), "Klaim dibatalkan", reload)}>
-                  Batalkan klaim
+                <Button variant="outline" className="mt-3" onClick={() => act(api(`/claims/${claim.id}`, { method: "DELETE" }), "Claim cancelled", reload)}>
+                  Cancel claim
                 </Button>
               )}
             </div>
@@ -165,7 +165,7 @@ export default function ItemDetailPage() {
 
           {item.type === "lost" && !item.is_mine && item.status === "open" && (
             <p className="text-sm text-muted-foreground">
-              Menemukan barang ini? <Link href="/barang/baru?type=found" className="font-semibold text-brand underline-offset-4 hover:underline">Buat laporan temuan</Link> supaya pemiliknya bisa mengajukan klaim.
+              Found this item? <Link href="/barang/baru?type=found" className="font-semibold text-brand underline-offset-4 hover:underline">Create a found report</Link> so the owner can claim it.
             </p>
           )}
 
@@ -173,21 +173,21 @@ export default function ItemDetailPage() {
             <div className="flex flex-wrap gap-3 border-t pt-5">
               {item.type === "lost" && item.status === "open" && (
                 <Confirm
-                  trigger={<Button>Tandai sudah kembali</Button>}
-                  title="Barang sudah kembali?"
-                  description="Status laporan akan menjadi “Sudah kembali”."
-                  confirmLabel="Tandai kembali"
-                  onConfirm={() => act(api(`/items/${item.id}/resolve`, { method: "POST" }), "Status diperbarui", reload)}
+                  trigger={<Button>Mark as returned</Button>}
+                  title="Has the item been returned?"
+                  description="The report status will change to “Returned”."
+                  confirmLabel="Mark returned"
+                  onConfirm={() => act(api(`/items/${item.id}/resolve`, { method: "POST" }), "Status updated", reload)}
                 />
               )}
-              <Link href={`/barang/${item.id}/edit`} className={buttonVariants({ variant: "outline" })}>Ubah laporan</Link>
+              <Link href={`/barang/${item.id}/edit`} className={buttonVariants({ variant: "outline" })}>Edit report</Link>
               <Confirm
-                trigger={<Button variant="destructive">Hapus laporan</Button>}
-                title="Hapus laporan ini?"
-                description="Laporan beserta klaimnya dihapus permanen."
-                confirmLabel="Hapus laporan"
+                trigger={<Button variant="destructive">Delete report</Button>}
+                title="Delete this report?"
+                description="The report and its claims will be permanently deleted."
+                confirmLabel="Delete report"
                 destructive
-                onConfirm={() => act(api(`/items/${item.id}`, { method: "DELETE" }), "Laporan dihapus", () => router.push("/barang"))}
+                onConfirm={() => act(api(`/items/${item.id}`, { method: "DELETE" }), "Report deleted", () => router.push("/barang"))}
               />
             </div>
           )}

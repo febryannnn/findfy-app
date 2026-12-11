@@ -7,7 +7,7 @@ async function forward(request: NextRequest, context: RouteContext<"/api/[...pat
 
   // Endpoint yang mengembalikan token hanya boleh lewat /api/auth/*.
   if (["login", "register", "logout"].includes(path[0]) || path.includes("..")) {
-    return NextResponse.json({ message: "Tidak ditemukan." }, { status: 404 });
+    return NextResponse.json({ message: "Not found." }, { status: 404 });
   }
 
   const headers = new Headers({ Accept: "application/json" });

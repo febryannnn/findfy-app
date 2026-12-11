@@ -32,8 +32,8 @@ export async function api<T = unknown>(path: string, options: RequestInit & { js
       Object.entries((body.errors ?? {}) as Record<string, string[]>).map(([key, value]) => [key, value[0]]),
     );
     const message =
-      response.status === 429 ? "Terlalu banyak percobaan. Tunggu satu menit lalu coba lagi." : body.message;
-    throw new ApiError(message ?? "Terjadi kesalahan. Coba lagi.", response.status, fields);
+      response.status === 429 ? "Too many attempts. Wait a minute and try again." : body.message;
+    throw new ApiError(message ?? "Something went wrong. Please try again.", response.status, fields);
   }
 
   return body as T;

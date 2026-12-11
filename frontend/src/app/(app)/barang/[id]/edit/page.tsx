@@ -11,13 +11,13 @@ export default function EditPage() {
   const { id } = useParams<{ id: string }>();
   const { data, error } = useApi<{ data: Item }>(`/items/${id}`);
 
-  if (error) return <ErrorState message={error.status === 404 ? "Laporan tidak ditemukan." : error.message} />;
+  if (error) return <ErrorState message={error.status === 404 ? "Report not found." : error.message} />;
   if (!data) return <Skeleton className="h-96 max-w-2xl" />;
-  if (!data.data.can_manage) return <EmptyState title="Anda tidak bisa mengubah laporan ini" />;
+  if (!data.data.can_manage) return <EmptyState title="You cannot edit this report" />;
 
   return (
     <>
-      <PageHeader title="Ubah laporan" />
+      <PageHeader title="Edit report" />
       <ItemForm item={data.data} />
     </>
   );

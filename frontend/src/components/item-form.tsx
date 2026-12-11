@@ -11,8 +11,8 @@ import { api, ApiError, useApi } from "@/lib/api";
 import type { Category, Item, ItemType } from "@/lib/types";
 
 const copy = {
-  lost: { location: "Lokasi terakhir terlihat", date: "Tanggal hilang", secret: "Ciri yang hanya Anda tahu. Terlihat oleh Anda dan admin." },
-  found: { location: "Lokasi ditemukan", date: "Tanggal ditemukan", secret: "Jangan ditulis di deskripsi. Admin memakainya untuk memeriksa klaim." },
+  lost: { location: "Last seen at", date: "Date lost", secret: "Something only you know. Visible to you and admins." },
+  found: { location: "Found at", date: "Date found", secret: "Leave it out of the description. Admins use it to check claims." },
 };
 
 export function ItemForm({ item, defaultType = "lost" }: { item?: Item; defaultType?: ItemType }) {
@@ -29,7 +29,7 @@ export function ItemForm({ item, defaultType = "lost" }: { item?: Item; defaultT
     const body = new FormData(event.currentTarget);
     const image = body.get("image") as File;
     if (!image?.size) body.delete("image");
-    else if (image.size > 2 * 1024 * 1024) return setErrors({ image: "Foto maksimal 2 MB." });
+    else if (image.size > 2 * 1024 * 1024) return setErrors({ image: "Photo must be 2 MB or smaller." });
 
     body.set("category_id", categoryId);
     // PHP tidak membaca multipart pada PUT, jadi dikirim sebagai POST + _method.
@@ -40,12 +40,12 @@ export function ItemForm({ item, defaultType = "lost" }: { item?: Item; defaultT
     setErrors({});
     try {
       const saved = await api<{ data: Item }>(item ? `/items/${item.id}` : "/items", { method: "POST", body });
-      toast.success(item ? "Laporan diperbarui" : "Laporan tersimpan");
+      toast.success(item ? "Report updated" : "Report saved");
       router.push(`/barang/${saved.data.id}`);
     } catch (error) {
       const e = error as ApiError;
       setErrors(e.fields ?? {});
-      toast.error(Object.keys(e.fields ?? {}).length ? "Periksa kembali isian formulir." : e.message);
+      toast.error(Object.keys(e.fields ?? {}).length ? "Please check the form." : e.message);
       setBusy(false);
     }
   }
@@ -54,9 +54,9 @@ export function ItemForm({ item, defaultType = "lost" }: { item?: Item; defaultT
     <form onSubmit={submit} className="max-w-2xl space-y-5 panel p-5 sm:p-8">
       {!item && (
         <fieldset>
-          <legend className="mb-2 text-sm font-medium">Jenis laporan</legend>
+          <legend className="mb-2 text-sm font-medium">Report type</legend>
           <div className="grid grid-cols-2 gap-3">
-            {([["lost", "Saya kehilangan"], ["found", "Saya menemukan"]] as const).map(([value, label]) => (
+            {([["lost", "I lost something"], ["found", "I found something"]] as const).map(([value, label]) => (
               <label key={value} className="flex min-h-12 cursor-pointer items-center justify-center rounded-lg border px-3 text-center text-sm font-semibold has-checked:border-primary has-checked:bg-accent has-focus-visible:ring-3 has-focus-visible:ring-ring/50">
                 <input type="radio" name="type-choice" value={value} checked={type === value} onChange={() => setType(value)} className="sr-only" />
                 {label}
@@ -66,16 +66,16 @@ export function ItemForm({ item, defaultType = "lost" }: { item?: Item; defaultT
         </fieldset>
       )}
 
-      <Field id="title" label="Nama barang" error={errors.title}>
-        <Input id="title" name="title" defaultValue={item?.title} required minLength={3} maxLength={120} placeholder="Contoh: Dompet kulit cokelat" aria-invalid={!!errors.title} />
+      <Field id="title" label="Item name" error={errors.title}>
+        <Input id="title" name="title" defaultValue={item?.title} required minLength={3} maxLength={120} placeholder="Example: Brown leather wallet" aria-invalid={!!errors.title} />
       </Field>
 
-      <Field id="category" label="Kategori" error={errors.category_id}>
-        <Choice id="category" placeholder="Pilih kategori" value={categoryId} onChange={setCategoryId}
+      <Field id="category" label="Category" error={errors.category_id}>
+        <Choice id="category" placeholder="Choose a category" value={categoryId} onChange={setCategoryId}
           options={(categories.data?.data ?? []).map((c) => ({ value: String(c.id), label: c.name }))} />
       </Field>
 
-      <Field id="description" label="Deskripsi (minimal 10 karakter)" error={errors.description}>
+      <Field id="description" label="Description (at least 10 characters)" error={errors.description}>
         <Textarea id="description" name="description" defaultValue={item?.description} required minLength={10} maxLength={2000} rows={4} aria-invalid={!!errors.description} />
       </Field>
 
@@ -88,22 +88,22 @@ export function ItemForm({ item, defaultType = "lost" }: { item?: Item; defaultT
         </Field>
       </div>
 
-      <Field id="secret_detail" label="Ciri rahasia (opsional)" hint={copy[type].secret} error={errors.secret_detail}>
+      <Field id="secret_detail" label="Secret detail (optional)" hint={copy[type].secret} error={errors.secret_detail}>
         <Input id="secret_detail" name="secret_detail" defaultValue={item?.secret_detail ?? ""} maxLength={500} />
       </Field>
 
-      <Field id="image" label="Foto (opsional)" hint="JPG, PNG, atau WebP, maksimal 2 MB." error={errors.image}>
+      <Field id="image" label="Photo (optional)" hint="JPG, PNG, or WebP, up to 2 MB." error={errors.image}>
         <Input id="image" name="image" type="file" accept="image/jpeg,image/png,image/webp" className="py-2" />
       </Field>
       {item?.image_url && (
         <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" name="remove_image" value="1" className="size-4 accent-primary" /> Hapus foto yang sekarang
+          <input type="checkbox" name="remove_image" value="1" className="size-4 accent-primary" /> Remove current photo
         </label>
       )}
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
-        <Button type="button" variant="outline" onClick={() => router.back()}>Batal</Button>
-        <Button type="submit" disabled={busy}>{busy ? "Menyimpan…" : item ? "Simpan perubahan" : "Kirim laporan"}</Button>
+        <Button type="button" variant="outline" onClick={() => router.back()}>Cancel</Button>
+        <Button type="submit" disabled={busy}>{busy ? "Saving…" : item ? "Save changes" : "Submit report"}</Button>
       </div>
     </form>
   );

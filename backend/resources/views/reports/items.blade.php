@@ -1,13 +1,13 @@
 @php
-    $typeLabel = ['lost' => 'Hilang', 'found' => 'Temuan'];
-    $statusLabel = ['open' => 'Terbuka', 'claimed' => 'Diklaim', 'returned' => 'Kembali'];
-    $date = fn ($value) => \Illuminate\Support\Carbon::parse($value)->locale('id')->translatedFormat('d M Y');
+    $typeLabel = ['lost' => 'Lost', 'found' => 'Found'];
+    $statusLabel = ['open' => 'Open', 'claimed' => 'Claimed', 'returned' => 'Returned'];
+    $date = fn ($value) => \Illuminate\Support\Carbon::parse($value)->locale('en')->translatedFormat('d M Y');
 @endphp
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="utf-8">
-    <title>Rekap Barang Findfy</title>
+    <title>Findfy Item Report</title>
     <style>
         @page { margin: 32px 36px; }
         body { font-family: DejaVu Sans, sans-serif; font-size: 10px; color: #1c1917; }
@@ -24,35 +24,35 @@
     </style>
 </head>
 <body>
-    <h1>Rekap Barang Hilang &amp; Temuan</h1>
+    <h1>Lost &amp; Found Item Report</h1>
     <div class="meta">
-        Findfy · Lost &amp; Found Kampus<br>
-        Periode: {{ isset($filters['from']) ? $date($filters['from']) : 'awal data' }} – {{ isset($filters['to']) ? $date($filters['to']) : $date(now()) }}
-        · Jenis: {{ $typeLabel[$filters['type'] ?? ''] ?? 'Semua' }}
-        · Status: {{ $statusLabel[$filters['status'] ?? ''] ?? 'Semua' }}
-        · Kategori: {{ $category?->name ?? 'Semua' }}<br>
-        Dicetak oleh {{ $user->name }} ({{ $user->isAdmin() ? 'Admin, seluruh data' : 'laporan milik sendiri' }}) pada {{ $date(now()) }}
+        Findfy · Campus Lost &amp; Found<br>
+        Period: {{ isset($filters['from']) ? $date($filters['from']) : 'all time' }} – {{ isset($filters['to']) ? $date($filters['to']) : $date(now()) }}
+        · Type: {{ $typeLabel[$filters['type'] ?? ''] ?? 'All' }}
+        · Status: {{ $statusLabel[$filters['status'] ?? ''] ?? 'All' }}
+        · Category: {{ $category?->name ?? 'All' }}<br>
+        Printed by {{ $user->name }} ({{ $user->isAdmin() ? 'Admin, all data' : 'own reports' }}) on {{ $date(now()) }}
     </div>
 
     <table class="summary">
         <tr>
-            <td>Total laporan<strong>{{ $items->count() }}</strong></td>
-            <td>Barang hilang<strong>{{ $items->where('type', 'lost')->count() }}</strong></td>
-            <td>Barang temuan<strong>{{ $items->where('type', 'found')->count() }}</strong></td>
-            <td>Sudah kembali<strong>{{ $items->where('status', 'returned')->count() }}</strong></td>
+            <td>Total reports<strong>{{ $items->count() }}</strong></td>
+            <td>Lost items<strong>{{ $items->where('type', 'lost')->count() }}</strong></td>
+            <td>Found items<strong>{{ $items->where('type', 'found')->count() }}</strong></td>
+            <td>Returned<strong>{{ $items->where('status', 'returned')->count() }}</strong></td>
         </tr>
     </table>
 
     <table class="data">
         <thead>
             <tr>
-                <th width="4%">No</th>
-                <th width="11%">Tanggal</th>
-                <th width="8%">Jenis</th>
-                <th width="27%">Barang</th>
-                <th width="13%">Kategori</th>
-                <th width="18%">Lokasi</th>
-                <th width="11%">Pelapor</th>
+                <th width="4%">No.</th>
+                <th width="11%">Date</th>
+                <th width="8%">Type</th>
+                <th width="27%">Item</th>
+                <th width="13%">Category</th>
+                <th width="18%">Location</th>
+                <th width="11%">Reporter</th>
                 <th width="8%">Status</th>
             </tr>
         </thead>
@@ -69,7 +69,7 @@
                     <td>{{ $statusLabel[$item->status] }}</td>
                 </tr>
             @empty
-                <tr><td colspan="8">Tidak ada data untuk filter ini.</td></tr>
+                <tr><td colspan="8">No data for these filters.</td></tr>
             @endforelse
         </tbody>
     </table>

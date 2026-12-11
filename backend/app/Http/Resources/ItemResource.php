@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
 
 class ItemResource extends JsonResource
 {
@@ -22,7 +23,7 @@ class ItemResource extends JsonResource
             'description' => $this->description,
             'location' => $this->location,
             'occurred_on' => $this->occurred_on->format('Y-m-d'),
-            'image_url' => $this->image_path ? '/storage/'.$this->image_path : null,
+            'image_url' => $this->image_path ? $this->imageUrl() : null,
             'category' => new CategoryResource($this->whenLoaded('category')),
             'reporter' => $this->whenLoaded('user', fn () => [
                 'id' => $this->user->id,
@@ -40,5 +41,13 @@ class ItemResource extends JsonResource
             ] : null,
             'created_at' => $this->created_at->toIso8601String(),
         ];
+    }
+
+    private function imageUrl(): string
+    {
+        $disk = config('filesystems.uploads');
+
+        // Foto lokal disajikan lewat rewrite /storage di Next.js.
+        return $disk === 'public' ? '/storage/'.$this->image_path : Storage::disk($disk)->url($this->image_path);
     }
 }

@@ -19,7 +19,7 @@ export async function POST(request: NextRequest, context: RouteContext<"/api/aut
   }
 
   if (action !== "login" && action !== "register") {
-    return NextResponse.json({ message: "Tidak ditemukan." }, { status: 404 });
+    return NextResponse.json({ message: "Not found." }, { status: 404 });
   }
 
   const upstream = await fetch(`${API_URL}/api/${action}`, {
@@ -30,7 +30,7 @@ export async function POST(request: NextRequest, context: RouteContext<"/api/aut
 
   if (!upstream) return apiDown();
 
-  const body = await upstream.json().catch(() => ({ message: "Respons API tidak valid." }));
+  const body = await upstream.json().catch(() => ({ message: "Invalid API response." }));
   if (!upstream.ok) return NextResponse.json(body, { status: upstream.status });
 
   const response = NextResponse.json({ user: body.user });

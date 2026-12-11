@@ -222,4 +222,31 @@ class FindfyTest extends TestCase
         $response->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertStringStartsWith('%PDF', $response->getContent());
     }
+
+    public function test_photos_go_to_the_configured_uploads_disk(): void
+    {
+        config(['filesystems.uploads' => 's3']);
+        Storage::fake('s3');
+        Sanctum::actingAs(User::factory()->create());
+
+        $id = $this->post('/api/items', $this->payload(['image' => UploadedFile::fake()->image('a.jpg')]), ['Accept' => 'application/json'])
+            ->assertCreated()->json('data.id');
+        $path = Item::find($id)->image_path;
+        Storage::disk('s3')->assertExists($path);
+
+        $this->deleteJson("/api/items/$id")->assertNoContent();
+        Storage::disk('s3')->assertMissing($path);
+    }
+
+    public function test_production_seeder_creates_one_admin_and_no_demo_data(): void
+    {
+        config(['findfy.admin_email' => 'boss@example.test', 'findfy.admin_password' => 'a-long-test-password']);
+
+        $this->seed(\Database\Seeders\ProductionSeeder::class);
+        $this->seed(\Database\Seeders\ProductionSeeder::class);
+
+        $this->assertDatabaseCount('users', 1);
+        $this->assertDatabaseHas('users', ['email' => 'boss@example.test', 'role' => 'admin']);
+        $this->assertDatabaseCount('items', 0);
+    }
 }

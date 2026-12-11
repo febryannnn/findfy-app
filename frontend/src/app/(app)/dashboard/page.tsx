@@ -18,13 +18,13 @@ import type { Claim, Dashboard, Paginated } from "@/lib/types";
 function MonthlyChart({ monthly }: { monthly: Dashboard["monthly"] }) {
   const max = Math.max(1, ...monthly.flatMap((m) => [m.lost, m.found]));
   const name = (month: string, style: "short" | "long") =>
-    new Intl.DateTimeFormat("id-ID", { month: style }).format(new Date(`${month}-01T00:00:00`));
+    new Intl.DateTimeFormat("en-GB", { month: style }).format(new Date(`${month}-01T00:00:00`));
 
   return (
     <figure>
       <div className="flex gap-4 text-sm">
-        <span className="flex items-center gap-2"><span className="size-3 rounded-sm bg-lost" /> Hilang</span>
-        <span className="flex items-center gap-2"><span className="size-3 rounded-sm bg-found" /> Temuan</span>
+        <span className="flex items-center gap-2"><span className="size-3 rounded-sm bg-lost" /> Lost</span>
+        <span className="flex items-center gap-2"><span className="size-3 rounded-sm bg-found" /> Found</span>
       </div>
       <div className="mt-4 flex h-48 items-stretch gap-3" aria-hidden>
         {monthly.map((m) => (
@@ -42,8 +42,8 @@ function MonthlyChart({ monthly }: { monthly: Dashboard["monthly"] }) {
         ))}
       </div>
       <table className="sr-only">
-        <caption>Laporan per bulan</caption>
-        <thead><tr><th>Bulan</th><th>Hilang</th><th>Temuan</th></tr></thead>
+        <caption>Reports per month</caption>
+        <thead><tr><th>Month</th><th>Lost</th><th>Found</th></tr></thead>
         <tbody>
           {monthly.map((m) => (
             <tr key={m.month}><td>{name(m.month, "long")}</td><td>{m.lost}</td><td>{m.found}</td></tr>
@@ -63,16 +63,16 @@ function Todo({ isAdmin }: { isAdmin: boolean }) {
       key: `claim-${claim.id}`,
       href: "/klaim",
       icon: HandHelping,
-      title: isAdmin ? `Verifikasi klaim: ${claim.item.title}` : `Klaim menunggu admin: ${claim.item.title}`,
-      text: isAdmin ? `Diajukan ${claim.claimant.name} pada ${formatDate(claim.created_at)}` : `Anda ajukan pada ${formatDate(claim.created_at)}`,
+      title: isAdmin ? `Review claim: ${claim.item.title}` : `Claim awaiting admin: ${claim.item.title}`,
+      text: isAdmin ? `Filed by ${claim.claimant.name} on ${formatDate(claim.created_at)}` : `You filed it on ${formatDate(claim.created_at)}`,
     })),
   ];
 
   return (
     <section aria-labelledby="todo" className="panel overflow-hidden">
-      <h2 id="todo" className="px-6 pt-6 pb-4 text-2xl">Perlu tindakan</h2>
+      <h2 id="todo" className="px-6 pt-6 pb-4 text-2xl">Needs action</h2>
       {tasks.length === 0 && (
-        <p className="px-6 pb-6 text-muted-foreground">{pending.loading ? "Memuat…" : "Tidak ada klaim yang menunggu."}</p>
+        <p className="px-6 pb-6 text-muted-foreground">{pending.loading ? "Loading…" : "No claims are waiting."}</p>
       )}
       <ul className="divide-y border-t">
         {tasks.map(({ key, href, icon: Icon, title, text }) => (
@@ -135,10 +135,10 @@ function SearchBar() {
       className="panel flex flex-col gap-3 p-5 sm:flex-row sm:items-end sm:p-7"
     >
       <div className="flex-1 space-y-2">
-        <label htmlFor="cari" className="text-sm font-semibold">Cari barang atau lokasi</label>
-        <Input id="cari" value={q} onChange={(event) => setQ(event.target.value)} maxLength={100} placeholder="Dompet cokelat, kunci motor, perpustakaan" />
+        <label htmlFor="cari" className="text-sm font-semibold">Search items or locations</label>
+        <Input id="cari" value={q} onChange={(event) => setQ(event.target.value)} maxLength={100} placeholder="Brown wallet, motorbike key, library" />
       </div>
-      <Button type="submit">Cari barang <ChevronRight aria-hidden /></Button>
+      <Button type="submit">Search <ChevronRight aria-hidden /></Button>
     </form>
   );
 }
@@ -153,8 +153,8 @@ export default function DashboardPage() {
   const header = (
     <>
       <PageHeader
-        title={`Halo, ${user.name.split(" ")[0]}`}
-        description={isAdmin ? "Ringkasan laporan barang dan klaim yang menunggu verifikasi." : "Ringkasan laporan barang di kampus dan klaim Anda."}
+        title={`Hello, ${user.name.split(" ")[0]}`}
+        description={isAdmin ? "An overview of item reports and claims awaiting review." : "An overview of campus item reports and your claims."}
       />
       <SearchBar />
     </>
@@ -162,10 +162,10 @@ export default function DashboardPage() {
   if (!data) return <>{header}<Skeleton className="mt-5 h-96 w-full rounded-3xl" /></>;
 
   const stats = [
-    { label: "Barang masih dicari", value: data.totals.lost, href: "/barang?type=lost" },
-    { label: "Temuan menunggu pemilik", value: data.totals.found, href: "/barang?type=found" },
-    { label: "Barang sudah kembali", value: data.totals.returned, href: "/barang?status=returned" },
-    { label: isAdmin ? "Klaim perlu diverifikasi" : "Klaim Anda yang menunggu", value: data.totals.pending_claims, href: "/klaim", highlight: true },
+    { label: "Items still missing", value: data.totals.lost, href: "/barang?type=lost" },
+    { label: "Found, awaiting owner", value: data.totals.found, href: "/barang?type=found" },
+    { label: "Items returned", value: data.totals.returned, href: "/barang?status=returned" },
+    { label: isAdmin ? "Claims to review" : "Your pending claims", value: data.totals.pending_claims, href: "/klaim", highlight: true },
   ];
   const categories = data.categories.filter((c) => c.items_count).slice(0, 5);
 
@@ -178,34 +178,34 @@ export default function DashboardPage() {
           <Link
             key={stat.label}
             href={stat.href}
-            className={`group flex flex-col justify-between gap-6 rounded-3xl border p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ink/5 sm:p-7 ${stat.highlight ? "border-transparent bg-brand text-white" : "glass"}`}
+            className={`group flex flex-col justify-between gap-6 rounded-3xl border p-5 transition duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-ink/5 sm:p-7 ${stat.highlight ? "border-transparent bg-brand text-primary-foreground" : "glass"}`}
           >
             <span className="flex items-center justify-between">
               <span className="font-bold tracking-tight text-4xl tabular-nums sm:text-5xl">{stat.value}</span>
               <ArrowUpRight className="size-5 opacity-50 transition-opacity group-hover:opacity-100" aria-hidden />
             </span>
-            <span className={`text-sm ${stat.highlight ? "text-white/85" : "text-muted-foreground"}`}>{stat.label}</span>
+            <span className={`text-sm ${stat.highlight ? "text-primary-foreground/85" : "text-muted-foreground"}`}>{stat.label}</span>
           </Link>
         ))}
       </div>
 
       <div className="mt-5 grid gap-5 lg:grid-cols-2">
-        <Panel title="Laporan per bulan" note="6 bulan terakhir">
+        <Panel title="Reports per month" note="Last 6 months">
           <MonthlyChart monthly={data.monthly} />
         </Panel>
-        <Panel title="Per kategori" note="Semua waktu">
-          {categories.length ? <Bars rows={categories.map((c) => ({ label: c.name, value: c.items_count ?? 0 }))} /> : <p className="text-muted-foreground">Belum ada laporan.</p>}
+        <Panel title="By category" note="All time">
+          {categories.length ? <Bars rows={categories.map((c) => ({ label: c.name, value: c.items_count ?? 0 }))} /> : <p className="text-muted-foreground">No reports yet.</p>}
         </Panel>
       </div>
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">
         <section aria-labelledby="recent" className="panel overflow-hidden">
           <div className="flex items-baseline justify-between gap-3 px-6 pt-6 pb-4">
-            <h2 id="recent" className="text-2xl">Laporan terbaru</h2>
-            <Link href="/barang" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">Lihat semua</Link>
+            <h2 id="recent" className="text-2xl">Latest reports</h2>
+            <Link href="/barang" className="text-sm font-semibold text-brand underline-offset-4 hover:underline">View all</Link>
           </div>
           {data.recent.length === 0 ? (
-            <p className="px-6 pb-6 text-muted-foreground">Belum ada laporan.</p>
+            <p className="px-6 pb-6 text-muted-foreground">No reports yet.</p>
           ) : (
             <ul className="divide-y border-t">
               {data.recent.map((item) => (

@@ -39,7 +39,7 @@ export function Confirm({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Batal</AlertDialogCancel>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
           <Button variant={destructive ? "destructive" : "default"} disabled={busy} onClick={run}>{confirmLabel}</Button>
         </AlertDialogFooter>
       </AlertDialogContent>

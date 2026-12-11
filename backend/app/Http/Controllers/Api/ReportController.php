@@ -35,6 +35,6 @@ class ReportController extends Controller
             'filters' => $filters,
             'category' => isset($filters['category_id']) ? Category::find($filters['category_id']) : null,
             'user' => $user,
-        ])->setPaper('a4', 'landscape')->download('findfy-rekap-'.now()->format('Ymd-His').'.pdf');
+        ])->setPaper('a4', 'landscape')->download('findfy-report-'.now()->format('Ymd-His').'.pdf');
     }
 }

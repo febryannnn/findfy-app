@@ -91,9 +91,9 @@ export function EmptyState({ title, children }: { title: string; children?: Reac
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <EmptyState title="Data tidak bisa dimuat">
+    <EmptyState title="Could not load data">
       <p>{message}</p>
-      {onRetry && <Button variant="outline" className="mt-4" onClick={onRetry}>Coba lagi</Button>}
+      {onRetry && <Button variant="outline" className="mt-4" onClick={onRetry}>Try again</Button>}
     </EmptyState>
   );
 }
@@ -101,10 +101,10 @@ export function ErrorState({ message, onRetry }: { message: string; onRetry?: ()
 export function Pagination({ page, lastPage, onChange }: { page: number; lastPage: number; onChange: (page: number) => void }) {
   if (lastPage <= 1) return null;
   return (
-    <nav aria-label="Paginasi" className="mt-8 flex items-center justify-center gap-4">
-      <Button variant="outline" disabled={page <= 1} onClick={() => onChange(page - 1)}>Sebelumnya</Button>
-      <span className="text-sm text-muted-foreground">Halaman {page} dari {lastPage}</span>
-      <Button variant="outline" disabled={page >= lastPage} onClick={() => onChange(page + 1)}>Berikutnya</Button>
+    <nav aria-label="Pagination" className="mt-8 flex items-center justify-center gap-4">
+      <Button variant="outline" disabled={page <= 1} onClick={() => onChange(page - 1)}>Previous</Button>
+      <span className="text-sm text-muted-foreground">Page {page} of {lastPage}</span>
+      <Button variant="outline" disabled={page >= lastPage} onClick={() => onChange(page + 1)}>Next</Button>
     </nav>
   );
 }

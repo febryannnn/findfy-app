@@ -35,10 +35,10 @@ class ClaimController extends Controller
         $data = $request->validate(['proof' => ['required', 'string', 'min:20', 'max:1000']]);
         $user = $request->user();
 
-        abort_unless($item->type === 'found', 422, 'Klaim hanya untuk barang temuan.');
-        abort_unless($item->status === 'open', 422, 'Barang ini sudah tidak bisa diklaim.');
-        abort_if($item->user_id === $user->id, 422, 'Anda tidak bisa mengklaim laporan sendiri.');
-        abort_if($item->claims()->where('user_id', $user->id)->exists(), 422, 'Anda sudah pernah mengklaim barang ini.');
+        abort_unless($item->type === 'found', 422, 'Only found items can be claimed.');
+        abort_unless($item->status === 'open', 422, 'This item can no longer be claimed.');
+        abort_if($item->user_id === $user->id, 422, 'You cannot claim your own report.');
+        abort_if($item->claims()->where('user_id', $user->id)->exists(), 422, 'You have already claimed this item.');
 
         $claim = $item->claims()->create(['user_id' => $user->id, 'proof' => $data['proof']]);
 
@@ -62,15 +62,15 @@ class ClaimController extends Controller
                 'pending' => ['approved', 'rejected'],
                 'approved' => ['completed'],
             ];
-            abort_unless(in_array($data['status'], $allowed[$claim->status] ?? [], true), 422, 'Perubahan status klaim tidak diizinkan.');
+            abort_unless(in_array($data['status'], $allowed[$claim->status] ?? [], true), 422, 'That claim status change is not allowed.');
 
             if ($data['status'] === 'approved') {
-                abort_unless($item->status === 'open', 422, 'Barang ini sudah tidak tersedia.');
+                abort_unless($item->status === 'open', 422, 'This item is no longer available.');
                 $item->forceFill(['status' => 'claimed'])->save();
 
                 $item->claims()->whereKeyNot($claim->id)->where('status', 'pending')->update([
                     'status' => 'rejected',
-                    'admin_note' => 'Klaim lain untuk barang ini sudah disetujui.',
+                    'admin_note' => 'Another claim for this item was approved.',
                     'reviewed_by' => $request->user()->id,
                     'reviewed_at' => now(),
                 ]);
@@ -93,8 +93,8 @@ class ClaimController extends Controller
 
     public function destroy(Request $request, Claim $claim)
     {
-        abort_unless($claim->user_id === $request->user()->id, 403, 'Bukan klaim Anda.');
-        abort_unless($claim->status === 'pending', 422, 'Hanya klaim yang masih menunggu yang bisa dibatalkan.');
+        abort_unless($claim->user_id === $request->user()->id, 403, 'This is not your claim.');
+        abort_unless($claim->status === 'pending', 422, 'Only pending claims can be cancelled.');
 
         $claim->delete();
 

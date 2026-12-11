@@ -11,16 +11,19 @@ use Illuminate\Support\Str;
 /** Data contoh untuk demo. Jangan dijalankan di server produksi. */
 class DatabaseSeeder extends Seeder
 {
+    public const CATEGORIES = [
+        ['Phones', 'smartphone'], ['Laptops & Accessories', 'laptop'], ['Wallets', 'wallet'], ['Keys', 'key'],
+        ['ID Cards', 'id-card'], ['Bags', 'bag'], ['Books & Stationery', 'book'], ['Clothing', 'shirt'], ['Water Bottles', 'bottle'],
+    ];
+
     public function run(): void
     {
         $admin = $this->user('Admin Findfy', 'admin@findfy.test', 'admin', null, null);
         $sari = $this->user('Sari Wulandari', 'sari@findfy.test', 'user', '5025221001', '0812-0000-0001');
         $budi = $this->user('Budi Santoso', 'budi@findfy.test', 'user', '5025221002', '0812-0000-0002');
 
-        $categories = collect([
-            ['Ponsel', 'smartphone'], ['Laptop & Aksesori', 'laptop'], ['Dompet', 'wallet'], ['Kunci', 'key'],
-            ['Kartu Identitas', 'id-card'], ['Tas', 'bag'], ['Buku & Alat Tulis', 'book'], ['Pakaian', 'shirt'], ['Botol Minum', 'bottle'],
-        ])->mapWithKeys(fn (array $c) => [$c[0] => Category::firstOrCreate(['slug' => Str::slug($c[0])], ['name' => $c[0], 'icon' => $c[1]])]);
+        $categories = collect(self::CATEGORIES)
+            ->mapWithKeys(fn (array $c) => [$c[0] => Category::firstOrCreate(['slug' => Str::slug($c[0])], ['name' => $c[0], 'icon' => $c[1]])]);
 
         if (Item::exists()) {
             return;
@@ -28,16 +31,16 @@ class DatabaseSeeder extends Seeder
 
         // [pelapor, jenis, kategori, judul, deskripsi, lokasi, hari lalu, status, ciri rahasia]
         $rows = [
-            [$budi, 'found', 'Dompet', 'Dompet kulit cokelat', 'Dompet lipat warna cokelat tua, ditemukan di meja dekat jendela.', 'Perpustakaan Pusat lantai 2', 1, 'open', 'Ada struk fotokopi dan foto ukuran 3x4 di dalamnya.'],
-            [$sari, 'lost', 'Kunci', 'Kunci motor gantungan boneka', 'Satu kunci motor dengan gantungan boneka beruang kecil warna abu-abu.', 'Parkiran Gedung Teknik', 2, 'open', null],
-            [$budi, 'found', 'Botol Minum', 'Botol minum biru 750 ml', 'Botol stainless warna biru dengan beberapa stiker.', 'Kantin Pusat', 3, 'open', 'Stiker bergambar kucing di bagian bawah.'],
-            [$budi, 'lost', 'Laptop & Aksesori', 'Charger laptop 65W', 'Charger USB-C warna hitam, kabelnya diikat pita merah.', 'Ruang Kelas IF-105', 5, 'open', null],
-            [$sari, 'found', 'Kartu Identitas', 'Kartu mahasiswa', 'Kartu tanda mahasiswa di dalam sarung plastik bening.', 'Halte kampus depan Rektorat', 8, 'open', 'Empat angka terakhir NIM: 0419.'],
-            [$sari, 'lost', 'Ponsel', 'Ponsel hitam casing transparan', 'Ponsel warna hitam, casing transparan yang sudah agak menguning.', 'Masjid Kampus', 12, 'open', 'Wallpaper foto gunung.'],
-            [$budi, 'found', 'Tas', 'Tote bag kanvas krem', 'Tote bag berisi buku catatan dan kotak pensil.', 'Gazebo Fakultas', 20, 'returned', null],
-            [$sari, 'lost', 'Buku & Alat Tulis', 'Kalkulator ilmiah', 'Kalkulator ilmiah dengan inisial ditulis spidol di bagian belakang.', 'Laboratorium Fisika', 41, 'returned', null],
-            [$budi, 'found', 'Pakaian', 'Jaket hoodie abu-abu', 'Hoodie abu-abu ukuran L, tertinggal di kursi.', 'Aula Serbaguna', 66, 'open', null],
-            [$sari, 'found', 'Kunci', 'Kunci loker nomor 27', 'Kunci kecil dengan label angka 27.', 'Gedung Olahraga', 95, 'returned', null],
+            [$budi, 'found', 'Wallets', 'Brown leather wallet', 'Dark brown folding wallet, found on a table near the window.', 'Main Library, 2nd floor', 1, 'open', 'Contains a photocopy receipt and a passport photo.'],
+            [$sari, 'lost', 'Keys', 'Motorbike key with a teddy keychain', 'A single motorbike key with a small grey teddy bear keychain.', 'Engineering parking lot', 2, 'open', null],
+            [$budi, 'found', 'Water Bottles', 'Blue 750 ml water bottle', 'Blue stainless steel bottle with a few stickers.', 'Central Canteen', 3, 'open', 'Cat sticker on the bottom.'],
+            [$budi, 'lost', 'Laptops & Accessories', '65W laptop charger', 'Black USB-C charger with a red ribbon tied around the cable.', 'Classroom IF-105', 5, 'open', null],
+            [$sari, 'found', 'ID Cards', 'Student ID card', 'Student ID card in a clear plastic sleeve.', 'Campus bus stop by the Rectorate', 8, 'open', 'Last four digits of the student ID: 0419.'],
+            [$sari, 'lost', 'Phones', 'Black phone with a clear case', 'Black phone in a clear case that has started to yellow.', 'Campus Mosque', 12, 'open', 'Mountain photo wallpaper.'],
+            [$budi, 'found', 'Bags', 'Cream canvas tote bag', 'Tote bag with a notebook and a pencil case inside.', 'Faculty gazebo', 20, 'returned', null],
+            [$sari, 'lost', 'Books & Stationery', 'Scientific calculator', 'Scientific calculator with initials written on the back in marker.', 'Physics Laboratory', 41, 'returned', null],
+            [$budi, 'found', 'Clothing', 'Grey hoodie', 'Size L grey hoodie left on a chair.', 'Multipurpose Hall', 66, 'open', null],
+            [$sari, 'found', 'Keys', 'Locker key number 27', 'Small key with a tag marked 27.', 'Sports Hall', 95, 'returned', null],
         ];
 
         foreach ($rows as [$owner, $type, $category, $title, $description, $location, $daysAgo, $status, $secret]) {
@@ -53,9 +56,9 @@ class DatabaseSeeder extends Seeder
             $item->forceFill(['status' => $status, 'created_at' => now()->subDays($daysAgo)])->save();
         }
 
-        Item::where('title', 'Dompet kulit cokelat')->first()->claims()->create([
+        Item::where('title', 'Brown leather wallet')->first()->claims()->create([
             'user_id' => $sari->id,
-            'proof' => 'Itu dompet saya. Di dalamnya ada struk fotokopi dan pas foto 3x4 latar merah.',
+            'proof' => 'That is my wallet. There is a photocopy receipt and a passport photo with a red background inside.',
         ]);
     }
 
